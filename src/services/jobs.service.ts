@@ -1,10 +1,8 @@
 import type { CreateJob } from "../feature/jobs/jobs.schema.ts";
 import { findAllJobs, insertJob } from "../repositories/jobs.repositoty.ts";
 
-export function getJobs() {
-  const jobs = findAllJobs();
-
-  return jobs;
+export async function getJobs() {
+  return findAllJobs();
 }
 
 export function createJob(input: CreateJob) {

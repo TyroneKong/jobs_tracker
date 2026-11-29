@@ -1,16 +1,18 @@
-import { jobs } from "../data/jobs.ts";
+import { pool } from "../config/database.ts";
 import type { Job } from "../feature/jobs/jobs.schema.ts";
 
-export function insertJob(job: Job) {
-  jobs.push({...job});
+export async function insertJob(job: Job) {
+  const query = `
+  INSERT INTO jobs (id, title, company, description)
+  VALUES ($1,$2,$3,$4)
+  RETURNING *
+`;
 
-  return {
-    ...job
-  }
+  await pool.query(query, [job.id, job.title, job.company, job.description]);
 }
 
-export function findAllJobs() {
-  return jobs.map((x) => ({
-    ...x,
-  }));
+export async function findAllJobs() {
+  const result = await pool.query("SELECT * FROM jobs");
+
+  return result.rows;
 }

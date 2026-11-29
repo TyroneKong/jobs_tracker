@@ -2,8 +2,8 @@ import { createJobSchema } from "../feature/jobs/jobs.schema.ts";
 import { type Request, type Response } from "express";
 import { createJob, getJobs } from "../services/jobs.service.ts";
 
-export function getJobController(req: Request, res: Response) {
-  const jobs = getJobs();
+export async function getJobController(req: Request, res: Response) {
+  const jobs = await getJobs();
   return res.status(200).json(jobs);
 }
 
