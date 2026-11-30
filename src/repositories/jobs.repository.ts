@@ -24,14 +24,27 @@ export async function insertJob(job: InsertJob): Promise<InsertJob> {
   throw new Error("failed to insert job");
 }
 
-export async function updateJob(job: UpdateJob, id: string) {
-  const fieldAndValues = Object.entries(job);
-  const fieldString = fieldAndValues.map(([k, _]) => k).join(",");
-  const values = fieldAndValues.map(([_, v]) => v);
-  const parameterNums = values.map((_, i) => `$${i + 1}`).join(",");
- 
+function mapper(job: UpdateJob) {
+  return {
+    title: job.title,
+    company: job.company,
+    description: job.description,
+    salary_min: job.salaryMin,
+    salary_max: job.salaryMax,
+    status: job.status,
+  };
+}
 
-  const query = `UPDATE jobs SET (${fieldString})= (${parameterNums}) updated_at = CURRENT_TIMESTAMP  WHERE id = $4 RETURNING *`;
+export async function updateJob(job: UpdateJob, id: string) {
+  const fieldAndValues = Object.entries(mapper(job)).filter(
+    ([_, v]) => v !== undefined,
+  );
+  const fieldString = fieldAndValues.map(([k, v]) => k).join(",");
+  const values = fieldAndValues.map(([_, v]) => v);
+
+  const parameterNums = values.map((_, i) => `$${i + 1}`).join(",");
+
+  const query = `UPDATE jobs SET (${fieldString})= (${parameterNums}) ,updated_at = CURRENT_TIMESTAMP  WHERE id = $4 RETURNING *`;
 
   const result = await pool.query(query, [...values, id]);
 
