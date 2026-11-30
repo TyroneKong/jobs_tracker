@@ -1,5 +1,4 @@
 import type { JobStatus } from "../core/types/jobs.types.ts";
-import type { Job } from "../feature/jobs/jobs.schema.ts";
 
 export type JobRow = {
   id: string;
@@ -13,4 +12,7 @@ export type JobRow = {
   updated_at: Date;
 };
 
-export type InsertJob = Pick<Job, "id" | "title" | "company" | "description">;
+export type InsertJob = Pick<
+  JobRow,
+  "id" | "title" | "company" | "description"
+>;

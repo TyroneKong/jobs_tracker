@@ -19,12 +19,19 @@ export const createJobSchema = z.object({
   salaryMax: schemaProps.salaryMax,
 });
 
+export const updateJobSchema = z.object({
+  title: schemaProps.title,
+  company: schemaProps.company,
+  description: schemaProps.description,
+});
+
 export const jobSchema = z.object({
   ...createJobSchema,
   id: schemaProps.id,
-});
+}).shape;
 
-export const jobByIdSchema = z.uuid()
+export const jobByIdSchema = z.uuid();
 
 export type CreateJob = z.infer<typeof createJobSchema>;
+export type UpdateJob = z.infer<typeof updateJobSchema>;
 export type Job = z.infer<typeof jobSchema>;

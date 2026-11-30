@@ -1,4 +1,5 @@
 import { pool } from "../config/database.ts";
+import type { UpdateJob } from "../feature/jobs/jobs.schema.ts";
 import mapJobRowToJob from "./jobs.mapper.ts";
 import type { InsertJob, JobRow } from "./jobs.repository.types.ts";
 
@@ -21,6 +22,24 @@ export async function insertJob(job: InsertJob): Promise<InsertJob> {
   }
 
   throw new Error("failed to insert job");
+}
+
+export async function updateJob(job: UpdateJob, id: string) {
+  // dynamically parameterize the query
+
+  const query = `UPDATE jobs SET (title, company, description)= ($1,$2,$3)  WHERE id = $4 RETURNING *`;
+
+  const result = await pool.query(query, [
+    job.title,
+    job.company,
+    job.description,
+    id,
+  ]);
+
+  if (result.rows.length > 0) {
+    return mapJobRowToJob(result.rows[0]);
+  }
+  return null;
 }
 
 export async function findAllJobs() {

@@ -1,6 +1,15 @@
-import { createJobSchema, jobByIdSchema } from "../feature/jobs/jobs.schema.ts";
+import {
+  createJobSchema,
+  jobByIdSchema,
+  updateJobSchema,
+} from "../feature/jobs/jobs.schema.ts";
 import { type Request, type Response } from "express";
-import { createJob, getJob, getJobs } from "../services/jobs.service.ts";
+import {
+  createJob,
+  getJob,
+  getJobs,
+  updateJobById,
+} from "../services/jobs.service.ts";
 
 export async function getJobsController(req: Request, res: Response) {
   const jobs = await getJobs();
@@ -35,4 +44,17 @@ export async function createJobController(req: Request, res: Response) {
   console.log(JSON.stringify(job));
 
   res.status(201).json(job);
+}
+
+export async function updateJobController(req: Request, res: Response) {
+  const input = updateJobSchema.safeParse(req.body);
+
+  if (!input.success) {
+    res.status(400).json({ message: "invalid inputs" });
+    return;
+  }
+
+  const job = await updateJobById(input.data, req.params.id.toString());
+
+  return res.status(200).json(job);
 }

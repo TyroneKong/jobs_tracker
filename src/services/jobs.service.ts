@@ -1,13 +1,17 @@
-import type { CreateJob } from "../feature/jobs/jobs.schema.ts";
-import { findAllJobs, findJobById, insertJob } from "../repositories/jobs.repository.ts";
-import type { InsertJob } from "../repositories/jobs.repository.types.ts";
+import type { CreateJob, UpdateJob } from "../feature/jobs/jobs.schema.ts";
+import {
+  findAllJobs,
+  findJobById,
+  insertJob,
+  updateJob,
+} from "../repositories/jobs.repository.ts";
 
 export async function getJobs() {
   return findAllJobs();
 }
 
-export async function getJob(id:string){
-  return findJobById(id)
+export async function getJob(id: string) {
+  return findJobById(id);
 }
 
 export async function createJob(input: CreateJob) {
@@ -16,4 +20,8 @@ export async function createJob(input: CreateJob) {
   const job = { ...input, id: randomId };
 
   return insertJob(job);
+}
+
+export async function updateJobById(input: UpdateJob, id: string) {
+  return updateJob(input, id);
 }
