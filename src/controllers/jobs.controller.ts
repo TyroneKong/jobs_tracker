@@ -1,10 +1,26 @@
-import { createJobSchema } from "../feature/jobs/jobs.schema.ts";
+import { createJobSchema, jobByIdSchema } from "../feature/jobs/jobs.schema.ts";
 import { type Request, type Response } from "express";
-import { createJob, getJobs } from "../services/jobs.service.ts";
+import { createJob, getJob, getJobs } from "../services/jobs.service.ts";
 
-export async function getJobController(req: Request, res: Response) {
+export async function getJobsController(req: Request, res: Response) {
   const jobs = await getJobs();
   return res.status(200).json(jobs);
+}
+
+export async function getJobController(req: Request, res: Response) {
+  const result = jobByIdSchema.safeParse(req.params.id);
+
+  if (!result.success) {
+    return res.status(400).json({ message: "invalid id format" });
+  }
+
+  const job = await getJob(result.data);
+
+  if (!job) {
+    return res.status(404).json({ message: "job not found" });
+  }
+
+  return res.status(200).json(job);
 }
 
 export async function createJobController(req: Request, res: Response) {

@@ -28,3 +28,14 @@ export async function findAllJobs() {
 
   return result.rows.map(mapJobRowToJob);
 }
+
+export async function findJobById(id: string) {
+  const query = `SELECT * FROM jobs where id = $1`;
+
+  const result = await pool.query<JobRow>(query, [id]);
+
+  if (result.rows.length > 0) {
+    return mapJobRowToJob(result.rows[0]);
+  }
+  return null;
+}
