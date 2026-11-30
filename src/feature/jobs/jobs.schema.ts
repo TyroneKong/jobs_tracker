@@ -1,7 +1,5 @@
 import z from "zod";
 
-
-
 const schemaProps = {
   id: z.string(),
   title: z.string().trim().min(1),
@@ -22,8 +20,8 @@ export const createJobSchema = z.object({
 });
 
 export const jobSchema = z.object({
+  ...createJobSchema.shape,
   id: schemaProps.id,
-  ...createJobSchema,
 });
 
 export type CreateJob = z.infer<typeof createJobSchema>;
