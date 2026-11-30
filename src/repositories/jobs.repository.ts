@@ -1,5 +1,5 @@
 import { pool } from "../config/database.ts";
-import type { UpdateJob } from "../feature/jobs/jobs.schema.ts";
+import type { Job, UpdateJob } from "../feature/jobs/jobs.schema.ts";
 import mapJobRowToJob from "./jobs.mapper.ts";
 import type { InsertJob, JobRow } from "./jobs.repository.types.ts";
 
@@ -35,23 +35,31 @@ function mapper(job: UpdateJob) {
   };
 }
 
-export async function updateJob(job: UpdateJob, id: string) {
+export async function updateJob(
+  job: UpdateJob,
+  id: string,
+): Promise<Job | null> {
   const fieldAndValues = Object.entries(mapper(job)).filter(
     ([_, v]) => v !== undefined,
   );
-  const fieldString = fieldAndValues.map(([k, v]) => k).join(",");
+  const fieldString = fieldAndValues.map(([k, _]) => k).join(",");
   const values = fieldAndValues.map(([_, v]) => v);
+
+  if (fieldAndValues.length === 0) {
+    throw new Error("no fields to update");
+  }
 
   const parameterNums = values.map((_, i) => `$${i + 1}`).join(",");
 
-  const query = `UPDATE jobs SET (${fieldString})= (${parameterNums}) ,updated_at = CURRENT_TIMESTAMP  WHERE id = $4 RETURNING *`;
+  const parameterId = values.length + 1;
 
-  const result = await pool.query(query, [...values, id]);
+  const query = `UPDATE jobs SET (${fieldString})= (${parameterNums}) ,updated_at = CURRENT_TIMESTAMP  WHERE id = $${parameterId} RETURNING *`;
 
-  if (result.rows.length > 0) {
-    return mapJobRowToJob(result.rows[0]);
-  }
-  return null;
+  const result = await pool.query<JobRow>(query, [...values, id]);
+
+  const row = result.rows[0];
+
+  return row ? mapJobRowToJob(row) : null;
 }
 
 export async function findAllJobs() {
