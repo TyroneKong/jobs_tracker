@@ -1,7 +1,16 @@
 import { pool } from "../config/database.ts";
-import type { Job } from "../feature/jobs/jobs.schema.ts";
+import type { JobRow } from "../core/types/job.ts";
 
-export async function insertJob(job: Job) {
+function mapJobRowToJob(row: JobRow) {
+  return {
+    salaryMin: row.salary_min,
+    salaryMax: row.salary_max,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  };
+}
+
+export async function insertJob(job: JobRow) {
   const query = `
   INSERT INTO jobs (id, title, company, description)
   VALUES ($1,$2,$3,$4)
@@ -14,5 +23,5 @@ export async function insertJob(job: Job) {
 export async function findAllJobs() {
   const result = await pool.query("SELECT * FROM jobs");
 
-  return result.rows;
+  return result.rows.map(mapJobRowToJob);
 }

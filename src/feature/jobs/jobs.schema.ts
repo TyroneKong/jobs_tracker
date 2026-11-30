@@ -1,21 +1,29 @@
 import z from "zod";
 
+
+
 const schemaProps = {
   id: z.string(),
   title: z.string().trim().min(1),
   company: z.string().trim().min(1),
   description: z.string().trim().min(1),
+  salaryMin: z.number().optional(),
+  salaryMax: z.number().optional(),
+  createdAt: z.date(),
+  updatedAt: z.date(),
 };
 
 export const createJobSchema = z.object({
   title: schemaProps.title,
   company: schemaProps.company,
   description: schemaProps.description,
+  salaryMin: schemaProps.salaryMin,
+  salaryMax: schemaProps.salaryMax,
 });
 
 export const jobSchema = z.object({
   id: schemaProps.id,
-...createJobSchema
+  ...createJobSchema,
 });
 
 export type CreateJob = z.infer<typeof createJobSchema>;
