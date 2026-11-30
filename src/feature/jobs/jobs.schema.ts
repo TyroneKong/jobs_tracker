@@ -1,37 +1,29 @@
 import z from "zod";
 
-const schemaProps = {
+const schema = z.object({
   id: z.uuid(),
   title: z.string().trim().min(1),
   company: z.string().trim().min(1),
   description: z.string().trim().min(1),
-  status: z.enum(["applied", "saved", "interviewing", "rejected"]),
+  status: z.enum(["applied", "saved", "interviewing", "rejected", "offered"]),
   salaryMin: z.number().optional(),
   salaryMax: z.number().optional(),
   createdAt: z.date(),
   updatedAt: z.date(),
-};
+});
 
 export const createJobSchema = z.object({
-  title: schemaProps.title,
-  company: schemaProps.company,
-  description: schemaProps.description,
-  salaryMin: schemaProps.salaryMin,
-  salaryMax: schemaProps.salaryMax,
+  title: schema.shape.title,
+  company: schema.shape.company,
+  description: schema.shape.description,
 });
 
 export const updateJobSchema = z.object({
-  title: schemaProps.title,
-  company: schemaProps.company,
-  description: schemaProps.description,
-  status:schemaProps.status,
-  salaryMin: schemaProps.salaryMin,
-  salaryMax: schemaProps.salaryMax,
-});
+  ...schema,
+}).shape;
 
 export const jobSchema = z.object({
-  ...createJobSchema,
-  id: schemaProps.id,
+  ...schema,
 }).shape;
 
 export const jobByIdSchema = z.uuid();
