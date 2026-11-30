@@ -7,14 +7,16 @@ export async function getJobController(req: Request, res: Response) {
   return res.status(200).json(jobs);
 }
 
-export function createJobController(req: Request, res: Response) {
+export async function createJobController(req: Request, res: Response) {
   const input = createJobSchema.safeParse(req.body);
 
   if (!input.success) {
     res.status(400).json({ message: "invalid inputs" });
     return;
   }
-  const job = createJob(input.data);
+  const job = await createJob(input.data);
+
+  console.log(JSON.stringify(job));
 
   res.status(201).json(job);
 }

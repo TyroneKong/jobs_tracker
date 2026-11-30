@@ -1,7 +1,7 @@
 import express, { type Express } from "express";
 import jobs from "./routes/routes.ts";
 import { errorHandler, logger } from "./middleware/logger.ts";
-import { notFoundHandler } from "./middleware/notFoundHandler.ts";
+import { notFoundHandler } from "./middleware/not-found-handler.ts";
 import { startServer } from "./config/database.ts";
 
 const app: Express = express();

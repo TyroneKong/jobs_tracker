@@ -5,10 +5,10 @@ export async function getJobs() {
   return findAllJobs();
 }
 
-export function createJob(input: CreateJob) {
+export async function createJob(input: CreateJob) {
   const randomId = crypto.randomUUID();
 
   const job = { ...input, id: randomId };
 
-  return insertJob(job);
+  return await insertJob(job);
 }

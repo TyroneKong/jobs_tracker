@@ -1,28 +1,26 @@
 import { pool } from "../config/database.ts";
-import type { JobRow } from "../core/types/job.ts";
-import type { Job } from "../feature/jobs/jobs.schema.ts";
+import mapJobRowToJob from "./jobs.mapper.ts";
+import type { InsertJob, JobRow } from "./jobs.repository.types.ts";
 
-function mapJobRowToJob(row: JobRow): Job {
-  return {
-    id: row.id,
-    title: row.title,
-    description: row.description,
-    company: row.company,
-    salaryMin: row.salary_min,
-    salaryMax: row.salary_max,
-    createdAt: row.created_at,
-    updatedAt: row.updated_at,
-  };
-}
-
-export async function insertJob(job: Job) {
+export async function insertJob(job: InsertJob): Promise<InsertJob> {
   const query = `
   INSERT INTO jobs (id, title, company, description)
   VALUES ($1,$2,$3,$4)
   RETURNING *
 `;
 
-  await pool.query(query, [job.id, job.title, job.company, job.description]);
+  const result = await pool.query<JobRow>(query, [
+    job.id,
+    job.title,
+    job.company,
+    job.description,
+  ]);
+
+  if (result.rows.length > 0) {
+    return mapJobRowToJob(result.rows[0]);
+  }
+
+  throw new Error("failed to insert job");
 }
 
 export async function findAllJobs() {
