@@ -25,16 +25,15 @@ export async function insertJob(job: InsertJob): Promise<InsertJob> {
 }
 
 export async function updateJob(job: UpdateJob, id: string) {
-  // dynamically parameterize the query
+  const fieldAndValues = Object.entries(job);
+  const fieldString = fieldAndValues.map(([k, _]) => k).join(",");
+  const values = fieldAndValues.map(([_, v]) => v);
+  const parameterNums = values.map((_, i) => `$${i + 1}`).join(",");
+ 
 
-  const query = `UPDATE jobs SET (title, company, description)= ($1,$2,$3)  WHERE id = $4 RETURNING *`;
+  const query = `UPDATE jobs SET (${fieldString})= (${parameterNums}) updated_at = CURRENT_TIMESTAMP  WHERE id = $4 RETURNING *`;
 
-  const result = await pool.query(query, [
-    job.title,
-    job.company,
-    job.description,
-    id,
-  ]);
+  const result = await pool.query(query, [...values, id]);
 
   if (result.rows.length > 0) {
     return mapJobRowToJob(result.rows[0]);
