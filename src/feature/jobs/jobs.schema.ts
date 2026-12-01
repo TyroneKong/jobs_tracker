@@ -1,6 +1,6 @@
 import z from "zod";
 
-const schema = z.object({
+export const schema = z.object({
   id: z.uuid(),
   title: z.string().trim().min(1),
   company: z.string().trim().min(1),
@@ -18,13 +18,9 @@ export const createJobSchema = z.object({
   description: schema.shape.description,
 });
 
-export const updateJobSchema = z.object({
-  ...schema,
-}).shape;
+export const updateJobSchema = schema.partial();
 
-export const jobSchema = z.object({
-  ...schema,
-}).shape;
+export const jobSchema = schema.partial();
 
 export const jobByIdSchema = z.uuid();
 

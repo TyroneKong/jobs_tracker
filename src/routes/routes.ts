@@ -13,6 +13,6 @@ router.get("/api/health", checkHealthController);
 router.get("/api/jobs", getJobsController);
 router.get("/api/jobs/:id", getJobController);
 router.post("/api/jobs", createJobController);
-router.patch("/api/jobs/update/:id", updateJobController);
+router.patch("/api/jobs/:id", updateJobController);
 
 export default router;

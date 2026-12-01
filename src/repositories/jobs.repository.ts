@@ -42,12 +42,13 @@ export async function updateJob(
   const fieldAndValues = Object.entries(mapper(job)).filter(
     ([_, v]) => v !== undefined,
   );
-  const fieldString = fieldAndValues.map(([k, _]) => k).join(",");
-  const values = fieldAndValues.map(([_, v]) => v);
 
   if (fieldAndValues.length === 0) {
     throw new Error("no fields to update");
   }
+
+  const fieldString = fieldAndValues.map(([k, _]) => k).join(",");
+  const values = fieldAndValues.map(([_, v]) => v);
 
   const parameterNums = values.map((_, i) => `$${i + 1}`).join(",");
 
@@ -63,7 +64,7 @@ export async function updateJob(
 }
 
 export async function findAllJobs() {
-  const result = await pool.query("SELECT * FROM jobs");
+  const result = await pool.query<JobRow>("SELECT * FROM jobs");
 
   return result.rows.map(mapJobRowToJob);
 }

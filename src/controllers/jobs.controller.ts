@@ -24,7 +24,6 @@ export async function getJobController(req: Request, res: Response) {
   }
 
   const job = await getJob(result.data);
-  console.log(`logging job:${job}`);
 
   if (!job) {
     return res.status(404).json({ message: "job not found" });
@@ -48,6 +47,8 @@ export async function createJobController(req: Request, res: Response) {
 }
 
 export async function updateJobController(req: Request, res: Response) {
+  console.log(req.body);
+
   const input = updateJobSchema.safeParse(req.body);
 
   if (!input.success) {
