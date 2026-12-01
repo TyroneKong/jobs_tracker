@@ -24,6 +24,7 @@ export async function getJobController(req: Request, res: Response) {
   }
 
   const job = await getJob(result.data);
+  console.log(`logging job:${job}`);
 
   if (!job) {
     return res.status(404).json({ message: "job not found" });
