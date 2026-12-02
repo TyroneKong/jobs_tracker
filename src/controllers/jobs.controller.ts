@@ -10,6 +10,8 @@ import {
   getJobs,
   updateJobById,
 } from "../services/jobs.service.ts";
+import type { ZodIssue } from "zod/v3";
+import type { $ZodIssue } from "zod/v4/core";
 
 export async function getJobsController(req: Request, res: Response) {
   const jobs = await getJobs();
@@ -46,13 +48,21 @@ export async function createJobController(req: Request, res: Response) {
   res.status(201).json(job);
 }
 
-export async function updateJobController(req: Request, res: Response) {
-  console.log(req.body);
+function errorMapper(errors: $ZodIssue[]) {
+  return errors.map((issue) => ({
+    field: issue.path.length > 0 ? issue.path.join(".") : null,
+    message: issue.message,
+  }));
+}
 
+export async function updateJobController(req: Request, res: Response) {
   const input = updateJobSchema.safeParse(req.body);
 
   if (!input.success) {
-    res.status(400).json({ message: "invalid inputs" });
+    res.status(400).json({
+      message: "Validation failed",
+      errors: errorMapper(input.error?.issues),
+    });
     return;
   }
 

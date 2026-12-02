@@ -6,8 +6,8 @@ export const schema = z.object({
   company: z.string().trim().min(1),
   description: z.string().trim().min(1),
   status: z.enum(["applied", "saved", "interviewing", "rejected", "offered"]),
-  salaryMin: z.number().optional(),
-  salaryMax: z.number().optional(),
+  salaryMin: z.number().int().nonnegative().nullable().optional(),
+  salaryMax: z.number().int().nonnegative().nullable().optional(),
   createdAt: z.date(),
   updatedAt: z.date(),
 });
@@ -18,7 +18,24 @@ export const createJobSchema = z.object({
   description: schema.shape.description,
 });
 
-export const updateJobSchema = schema.partial();
+export const updateJobSchema = schema
+  .partial()
+  .refine((data) => Object.keys(data).length > 0, {
+    message: "At least one field must be provided",
+  })
+  .refine(
+    (data) => {
+      if (data.salaryMin == null || data.salaryMax == null) {
+        return true;
+      }
+
+      return data.salaryMin <= data.salaryMax;
+    },
+    {
+      message: "Minimum salary cannot exceed maximum salary",
+      path:['salaryMin']
+    },
+  );
 
 export const jobSchema = schema.partial();
 
