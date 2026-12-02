@@ -2,6 +2,7 @@ import express from "express";
 import { checkHealthController } from "../controllers/health.controller.ts";
 import {
   createJobController,
+  deleteJobController,
   getJobController,
   getJobsController,
   updateJobController,
@@ -14,5 +15,6 @@ router.get("/api/jobs", getJobsController);
 router.get("/api/jobs/:id", getJobController);
 router.post("/api/jobs", createJobController);
 router.patch("/api/jobs/:id", updateJobController);
+router.delete("/api/jobs/:id", deleteJobController);
 
 export default router;

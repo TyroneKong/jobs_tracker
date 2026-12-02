@@ -6,6 +6,7 @@ import {
 import { type Request, type Response } from "express";
 import {
   createJob,
+  deleteJob,
   getJob,
   getJobs,
   updateJobById,
@@ -69,4 +70,20 @@ export async function updateJobController(req: Request, res: Response) {
   }
 
   return res.status(200).json(job);
+}
+
+export async function deleteJobController(req: Request, res: Response) {
+  const id = jobByIdSchema.safeParse(req.params.id);
+
+  if (!id.success) {
+    return res.status(400).json({ message: "invalid uuid" });
+  }
+
+  const job = deleteJob(id.data);
+
+  if (!job) {
+    return res.status(404).json({ message: "job not found" });
+  }
+
+  return res.status(204).json({ message: "job has been deleted" });
 }

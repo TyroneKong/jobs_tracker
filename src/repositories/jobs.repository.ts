@@ -96,3 +96,14 @@ export async function findJobById(id: string) {
   }
   return null;
 }
+
+export async function deleteJobById(id: string) {
+  const query = "DELETE FROM jobs where id = $1";
+
+  const result = await pool.query<JobRow>(query, [id]);
+
+  if (result.rows.length > 0) {
+    return mapJobRowToJob(result.rows[0]);
+  }
+  return null;
+}
