@@ -10,8 +10,7 @@ import {
   getJobs,
   updateJobById,
 } from "../services/jobs.service.ts";
-import type { ZodIssue } from "zod/v3";
-import type { $ZodIssue } from "zod/v4/core";
+import { errorMapper } from "../shared/validation.utils.ts";
 
 export async function getJobsController(req: Request, res: Response) {
   const jobs = await getJobs();
@@ -43,16 +42,7 @@ export async function createJobController(req: Request, res: Response) {
   }
   const job = await createJob(input.data);
 
-  console.log(JSON.stringify(job));
-
   res.status(201).json(job);
-}
-
-function errorMapper(errors: $ZodIssue[]) {
-  return errors.map((issue) => ({
-    field: issue.path.length > 0 ? issue.path.join(".") : null,
-    message: issue.message,
-  }));
 }
 
 export async function updateJobController(req: Request, res: Response) {

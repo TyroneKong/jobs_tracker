@@ -53,7 +53,6 @@ export async function updateJob(
   const parameterNums = values.map((_, i) => `$${i + 1}`).join(",");
 
   const parameterId = values.length + 1;
-  console.log(fieldString)
 
   const query = `UPDATE jobs SET (${fieldString})= ROW(${parameterNums}) ,updated_at = CURRENT_TIMESTAMP  WHERE id = $${parameterId} RETURNING *`;
 
