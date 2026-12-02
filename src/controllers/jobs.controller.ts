@@ -51,12 +51,22 @@ export async function updateJobController(req: Request, res: Response) {
   if (!input.success) {
     res.status(400).json({
       message: "Validation failed",
-      errors: errorMapper(input.error?.issues),
+      errors: errorMapper(input.error.issues),
     });
     return;
   }
 
-  const job = await updateJobById(input.data, req.params.id.toString());
+  const id = jobByIdSchema.safeParse(req.params.id);
+
+  if (!id.success) {
+    return res.status(400).json({ message: "invalid uuid" });
+  }
+
+  const job = await updateJobById(input.data, id.data);
+
+  if (!job) {
+    return res.status(400).json({ message: "job not found" });
+  }
 
   return res.status(200).json(job);
 }

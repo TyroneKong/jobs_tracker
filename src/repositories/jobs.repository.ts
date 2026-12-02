@@ -1,7 +1,11 @@
 import { pool } from "../config/database.ts";
 import type { Job, UpdateJob } from "../feature/jobs/jobs.schema.ts";
+import { InvalidSalaryRangeError } from "../shared/validation.utils.ts";
 import mapJobRowToJob from "./jobs.mapper.ts";
 import type { InsertJob, JobRow } from "./jobs.repository.types.ts";
+
+const SALARY_CONSTRAINT_ERROR_CODE = "23514";
+const ERROR_CONSTRAINT = "chk_salary_range";
 
 export async function insertJob(job: InsertJob): Promise<InsertJob> {
   const query = `
@@ -56,11 +60,24 @@ export async function updateJob(
 
   const query = `UPDATE jobs SET (${fieldString})= ROW(${parameterNums}) ,updated_at = CURRENT_TIMESTAMP  WHERE id = $${parameterId} RETURNING *`;
 
-  const result = await pool.query<JobRow>(query, [...values, id]);
+  try {
+    const result = await pool.query<JobRow>(query, [...values, id]);
 
-  const row = result.rows[0];
+    const row = result.rows[0];
 
-  return row ? mapJobRowToJob(row) : null;
+    return row ? mapJobRowToJob(row) : null;
+  } catch (err) {
+    if (
+      err instanceof Error &&
+      "code" in err &&
+      err.code === SALARY_CONSTRAINT_ERROR_CODE &&
+      "constraint" in err &&
+      err.constraint === ERROR_CONSTRAINT
+    ) {
+      throw new InvalidSalaryRangeError();
+    }
+    throw err;
+  }
 }
 
 export async function findAllJobs() {

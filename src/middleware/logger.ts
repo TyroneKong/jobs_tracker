@@ -1,4 +1,5 @@
 import type { Request, Response, NextFunction } from "express";
+import { InvalidSalaryRangeError } from "../shared/validation.utils.ts";
 
 export const logger = function customLogger(
   req: Request,
@@ -19,6 +20,9 @@ export function errorHandler(
   console.error(err);
   if (res.headersSent) {
     return next(err);
+  }
+  if (err instanceof InvalidSalaryRangeError) {
+    return res.status(400).json({ message: err.message });
   }
 
   if (

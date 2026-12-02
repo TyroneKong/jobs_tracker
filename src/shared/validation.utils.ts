@@ -6,3 +6,10 @@ export function errorMapper(errors: $ZodIssue[]) {
     message: issue.message,
   }));
 }
+
+export class InvalidSalaryRangeError extends Error {
+  constructor() {
+    super("Minimum salary cannot exceed maximum salary");
+    this.name = "InvalidSalaryRangeError";
+  }
+}
