@@ -79,11 +79,11 @@ export async function deleteJobController(req: Request, res: Response) {
     return res.status(400).json({ message: "invalid uuid" });
   }
 
-  const job = deleteJob(id.data);
+  const deleted= await deleteJob(id.data);
 
-  if (!job) {
+  if (!deleted) {
     return res.status(404).json({ message: "job not found" });
   }
 
-  return res.status(204).json({ message: "job has been deleted" });
+  return res.status(204).end();
 }
