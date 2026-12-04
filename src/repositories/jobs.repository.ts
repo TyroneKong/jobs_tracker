@@ -50,23 +50,52 @@ export async function updateJob(
   if (fieldAndValues.length === 0) {
     throw new Error("no fields to update");
   }
-
-  const fieldString = fieldAndValues.map(([k, _]) => k).join(",");
+  const fieldKeys = fieldAndValues.map(([k, _]) => k);
+  const fieldString = fieldKeys.join(",");
   const values = fieldAndValues.map(([_, v]) => v);
 
   const parameterNums = values.map((_, i) => `$${i + 1}`).join(",");
 
   const parameterId = values.length + 1;
 
-  const query = `UPDATE jobs SET (${fieldString})= ROW(${parameterNums}) ,updated_at = CURRENT_TIMESTAMP  WHERE id = $${parameterId} RETURNING *`;
-
+  const client = await pool.connect();
   try {
-    const result = await pool.query<JobRow>(query, [...values, id]);
+    await client.query("BEGIN");
+    const currentQuery = await client.query<JobRow>(
+      `SELECT * FROM jobs WHERE id = $1 FOR UPDATE`,
+      [id],
+    );
+    if (currentQuery.rows.length == 0) {
+      await client.query("ROLLBACK");
+      return null;
+    }
 
-    const row = result.rows[0];
+    const updateQuery = `UPDATE jobs SET (${fieldString})= ROW(${parameterNums}) ,updated_at = CURRENT_TIMESTAMP  WHERE id = $${parameterId} RETURNING *`;
 
-    return row ? mapJobRowToJob(row) : null;
+    const updatedRow = (
+      await client.query<JobRow>(updateQuery, [...values, id])
+    ).rows[0];
+    if (!updatedRow) {
+      throw new Error("Failed to update the job");
+    }
+
+    const previousStatus = currentQuery.rows[0].status;
+    const updatedStatus = updatedRow.status;
+
+    if (updatedStatus !== previousStatus) {
+      const randomId = crypto.randomUUID();
+      const queryHistory = `INSERT INTO job_status_history (id,job_id, new_status, previous_status) VALUES($1,$2,$3,$4)`;
+      await client.query(queryHistory, [
+        randomId,
+        currentQuery.rows[0].id,
+        updatedStatus,
+        previousStatus,
+      ]);
+    }
+    await client.query("COMMIT");
+    return mapJobRowToJob(updatedRow);
   } catch (err) {
+    await client.query("ROLLBACK");
     if (
       err instanceof Error &&
       "code" in err &&
@@ -76,7 +105,10 @@ export async function updateJob(
     ) {
       throw new InvalidSalaryRangeError();
     }
+
     throw err;
+  } finally {
+    client.release();
   }
 }
 
@@ -102,5 +134,5 @@ export async function deleteJobById(id: string) {
 
   const result = await pool.query(query, [id]);
 
-  return Boolean(result.rowCount)
+  return Boolean(result.rowCount);
 }

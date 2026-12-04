@@ -12,3 +12,19 @@ CREATE TABLE Jobs (
   CONSTRAINT CHK_STATUS CHECK (STATUS IN ('saved', 'applied', 'interviewing', 'rejected', 'offered')),
   CONSTRAINT CHK_SALARY_RANGE CHECK (SALARY_MIN <= SALARY_MAX)
 );
+
+
+CREATE TABLE Job_status_history (
+ID UUID PRIMARY KEY,
+JOB_ID UUID NOT NULL REFERENCES jobs(id) ON DELETE CASCADE,
+PREVIOUS_STATUS VARCHAR(20) NOT NULL,
+NEW_STATUS VARCHAR(20) NOT NULL,
+CHANGED_AT TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+
+
+CONSTRAINT chk_previous_status CHECK (previous_status IN ('saved', 'applied', 'interviewing', 'rejected', 'offered')),
+CONSTRAINT chk_new_status CHECK (new_status IN ('saved', 'applied', 'interviewing', 'rejected', 'offered')),
+CONSTRAINT chk_status_changed CHECK (previous_status <> new_status)
+);
+
+CREATE INDEX idx_job_status_history_job_id ON job_status_history (job_id);
