@@ -2,6 +2,7 @@ import type { CreateJob, UpdateJob } from "../feature/jobs/jobs.schema.ts";
 import {
   deleteJobById,
   findAllJobs,
+  findHistoryById,
   findJobById,
   insertJob,
   updateJob,
@@ -15,8 +16,8 @@ export async function getJob(id: string) {
   return findJobById(id);
 }
 
-export async function deleteJob(id:string){
-  return deleteJobById(id)
+export async function deleteJob(id: string) {
+  return deleteJobById(id);
 }
 
 export async function createJob(input: CreateJob) {
@@ -29,4 +30,8 @@ export async function createJob(input: CreateJob) {
 
 export async function updateJobById(input: UpdateJob, id: string) {
   return updateJob(input, id);
+}
+
+export async function getJobHistoryById(id: string) {
+  return findHistoryById(id);
 }

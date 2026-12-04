@@ -16,3 +16,11 @@ export type InsertJob = Pick<
   JobRow,
   "id" | "title" | "company" | "description"
 >;
+
+export type HistoryRow = {
+  id: string;
+  job_id: string;
+  previous_status: JobStatus;
+  new_status: JobStatus;
+  changed_at: Date;
+};

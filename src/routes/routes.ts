@@ -4,6 +4,7 @@ import {
   createJobController,
   deleteJobController,
   getJobController,
+  getJobHistoryByIdController,
   getJobsController,
   updateJobController,
 } from "../controllers/jobs.controller.ts";
@@ -16,5 +17,6 @@ router.get("/api/jobs/:id", getJobController);
 router.post("/api/jobs", createJobController);
 router.patch("/api/jobs/:id", updateJobController);
 router.delete("/api/jobs/:id", deleteJobController);
+router.get("/api/jobs/:id/history", getJobHistoryByIdController);
 
 export default router;

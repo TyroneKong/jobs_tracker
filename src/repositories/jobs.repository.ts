@@ -1,8 +1,8 @@
 import { pool } from "../config/database.ts";
 import type { Job, UpdateJob } from "../feature/jobs/jobs.schema.ts";
 import { InvalidSalaryRangeError } from "../shared/validation.utils.ts";
-import mapJobRowToJob from "./jobs.mapper.ts";
-import type { InsertJob, JobRow } from "./jobs.repository.types.ts";
+import mapJobRowToJob, { mapHistoryRowToHistory } from "./jobs.mapper.ts";
+import type { HistoryRow, InsertJob, JobRow } from "./jobs.repository.types.ts";
 
 const SALARY_CONSTRAINT_ERROR_CODE = "23514";
 const ERROR_CONSTRAINT = "chk_salary_range";
@@ -119,7 +119,7 @@ export async function findAllJobs() {
 }
 
 export async function findJobById(id: string) {
-  const query = `SELECT * FROM jobs where id = $1`;
+  const query = `SELECT * FROM jobs WHERE id = $1`;
 
   const result = await pool.query<JobRow>(query, [id]);
 
@@ -130,9 +130,22 @@ export async function findJobById(id: string) {
 }
 
 export async function deleteJobById(id: string) {
-  const query = "DELETE FROM jobs where id = $1";
+  const query = "DELETE FROM jobs WHERE id = $1";
 
   const result = await pool.query(query, [id]);
 
   return Boolean(result.rowCount);
+}
+
+export async function findHistoryById(id: string) {
+  const historyQuery = `SELECT h.id, h.job_id, h.previous_status,h.new_status,h.changed_at FROM jobs AS j LEFT JOIN job_status_history AS h ON j.id = h.job_id  WHERE j.id = $1 ORDER BY changed_at ASC`;
+  const rows = (await pool.query<HistoryRow>(historyQuery, [id])).rows;
+
+  if (rows.length === 0) {
+    return null;
+  }
+
+  const history = rows.filter((row) => row.id !== null);
+
+  return mapHistoryRowToHistory(history);
 }

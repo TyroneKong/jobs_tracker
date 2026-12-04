@@ -8,6 +8,7 @@ import {
   createJob,
   deleteJob,
   getJob,
+  getJobHistoryById,
   getJobs,
   updateJobById,
 } from "../services/jobs.service.ts";
@@ -79,11 +80,26 @@ export async function deleteJobController(req: Request, res: Response) {
     return res.status(400).json({ message: "invalid uuid" });
   }
 
-  const deleted= await deleteJob(id.data);
+  const deleted = await deleteJob(id.data);
 
   if (!deleted) {
     return res.status(404).json({ message: "job not found" });
   }
 
   return res.status(204).end();
+}
+
+export async function getJobHistoryByIdController(req: Request, res: Response) {
+  const id = jobByIdSchema.safeParse(req.params.id);
+
+  if (!id.success) {
+    return res.status(400).json({ message: "invalid uuid" });
+  }
+
+  const history = await getJobHistoryById(id.data);
+
+  if (!history) {
+    return res.status(404).json({ message: "job not found" });
+  }
+  return res.status(200).json(history);
 }
