@@ -65,7 +65,7 @@ export async function updateJob(
       `SELECT * FROM jobs WHERE id = $1 FOR UPDATE`,
       [id],
     );
-    if (currentQuery.rows.length == 0) {
+    if (currentQuery.rows.length === 0) {
       await client.query("ROLLBACK");
       return null;
     }

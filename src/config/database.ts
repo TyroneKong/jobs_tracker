@@ -1,5 +1,4 @@
-import { drizzle } from "drizzle-orm/node-postgres";
-import express, { type Express } from "express";
+import express from "express";
 import { Pool } from "pg";
 
 const env = process.env;
@@ -24,7 +23,9 @@ export async function startServer(app: express.Express) {
     await checkDatabaseConnection();
     app.listen(Number(process.env.PORT ?? 3000));
   } catch (err) {
-    console.error(`Application startup failed: ${err}`);
-    process.exit(1);
+    if (err instanceof Error) {
+      console.error(`Application startup failed: ${err}`);
+      process.exit(1);
+    }
   }
 }

@@ -25,11 +25,11 @@ export const updateJobSchema = schema
   })
   .refine(
     (data) => {
-      if (data.salaryMin == null || data.salaryMax == null) {
+      if (data.salaryMin === null || data.salaryMax === null) {
         return true;
       }
 
-      return data.salaryMin <= data.salaryMax;
+      return Number(data.salaryMin) <= Number(data.salaryMax);
     },
     {
       message: "Minimum salary cannot exceed maximum salary",
